@@ -83,12 +83,19 @@ func WithTrace(ctx context.Context, l *slog.Logger) *slog.Logger {
 // ── Метрики (RED: Rate, Errors, Duration — формат RED) ────────────────
 
 type Metrics struct {
+	PersistDuration prometheus.Histogram
 	RequestsTotal   *prometheus.CounterVec
 	RequestDuration *prometheus.HistogramVec
 }
 
 func NewMetrics(namespace string) *Metrics {
 	return &Metrics{
+		PersistDuration: promauto.NewHistogram(prometheus.HistogramOpts{
+			Namespace: namespace,
+			Name:      "persist_duration_seconds",
+			Help:      "Time spent in payments.persist after bank approval, including injected delay.",
+			Buckets:   []float64{0.005, 0.01, 0.05, 0.1, 0.25, 0.5, 1, 1.5, 1.75, 2, 2.5},
+		}),
 		RequestsTotal: promauto.NewCounterVec(prometheus.CounterOpts{
 			Namespace: namespace,
 			Name:      "http_requests_total",
