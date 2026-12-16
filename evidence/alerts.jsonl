@@ -1,0 +1,7 @@
+{"time": "2026-12-16T20:21:09.774725251Z", "receiver": "ticket-webhook", "alertname": "CheckoutCardDeclinesHigh", "status": "firing", "severity": "warning", "service": "backend"}
+{"time": "2026-12-16T20:22:09.772673668Z", "receiver": "ticket-webhook", "alertname": "CheckoutCardDeclinesHigh", "status": "resolved", "severity": "warning", "service": "backend"}
+{"time": "2026-12-16T20:22:59.774405803Z", "receiver": "oncall-webhook", "alertname": "CheckoutPaymentsFailing", "status": "firing", "severity": "critical", "service": "backend"}
+{"time": "2026-12-16T20:23:24.772025092Z", "receiver": "oncall-webhook", "alertname": "CheckoutZeroPurchases", "status": "firing", "severity": "critical", "service": "backend"}
+{"time": "2026-12-16T20:25:24.777222842Z", "receiver": "oncall-webhook", "alertname": "CheckoutZeroPurchases", "status": "resolved", "severity": "critical", "service": "backend"}
+{"time": "2026-12-16T20:25:29.774864511Z", "receiver": "oncall-webhook", "alertname": "CheckoutPaymentsFailing", "status": "firing", "severity": "critical", "service": "backend"}
+{"time": "2026-12-16T20:25:59.774795011Z", "receiver": "oncall-webhook", "alertname": "CheckoutPaymentsFailing", "status": "resolved", "severity": "critical", "service": "backend"}
