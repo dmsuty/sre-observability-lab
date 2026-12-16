@@ -1,0 +1,39 @@
+2026-12-16T20:50:36.619+00:00 normal hw4-1797454236614616000 paid 5.0
+2026-12-16T20:50:36.623+00:00 normal hw4-1797454236619995000 paid 3.1
+2026-12-16T20:50:36.626+00:00 normal hw4-1797454236623122000 paid 3.6
+payment_persist_duration_seconds_bucket{le="0.005"} 9
+payment_persist_duration_seconds_bucket{le="0.01"} 9
+payment_persist_duration_seconds_bucket{le="0.05"} 9
+payment_persist_duration_seconds_bucket{le="0.1"} 9
+payment_persist_duration_seconds_bucket{le="0.25"} 9
+payment_persist_duration_seconds_bucket{le="0.5"} 9
+payment_persist_duration_seconds_bucket{le="1"} 9
+payment_persist_duration_seconds_bucket{le="1.5"} 9
+payment_persist_duration_seconds_bucket{le="1.75"} 12
+payment_persist_duration_seconds_bucket{le="2"} 12
+payment_persist_duration_seconds_bucket{le="2.5"} 12
+payment_persist_duration_seconds_bucket{le="+Inf"} 12
+payment_persist_duration_seconds_sum 4.514959293999999
+payment_persist_duration_seconds_count 12
+2026-12-16T20:50:36.630+00:00 injection {'fail_rate': 0, 'latency_ms': 1500, 'stage': 'db', 'fail_kind': 'card_declined'}
+2026-12-16T20:50:38.141+00:00 slow hw4-1797454236630032000 paid 1511.2
+2026-12-16T20:50:38.150+00:00 HighLatencyPayment inactive
+2026-12-16T20:50:38.633+00:00 stop experiment stopped
+2026-12-16T20:50:38.637+00:00 rollback {'fail_rate': 0, 'latency_ms': 0, 'stage': 'bank', 'fail_kind': 'card_declined'}
+2026-12-16T20:50:38.648+00:00 recovered hw4-1797454238640203000 paid 8.7
+2026-12-16T20:50:38.655+00:00 recovered hw4-1797454238649025000 paid 6.7
+2026-12-16T20:50:38.661+00:00 recovered hw4-1797454238655838000 paid 5.5
+payment_persist_duration_seconds_bucket{le="0.005"} 12
+payment_persist_duration_seconds_bucket{le="0.01"} 12
+payment_persist_duration_seconds_bucket{le="0.05"} 12
+payment_persist_duration_seconds_bucket{le="0.1"} 12
+payment_persist_duration_seconds_bucket{le="0.25"} 12
+payment_persist_duration_seconds_bucket{le="0.5"} 12
+payment_persist_duration_seconds_bucket{le="1"} 12
+payment_persist_duration_seconds_bucket{le="1.5"} 12
+payment_persist_duration_seconds_bucket{le="1.75"} 16
+payment_persist_duration_seconds_bucket{le="2"} 16
+payment_persist_duration_seconds_bucket{le="2.5"} 16
+payment_persist_duration_seconds_bucket{le="+Inf"} 16
+payment_persist_duration_seconds_sum 6.020963418999998
+payment_persist_duration_seconds_count 16
