@@ -485,6 +485,9 @@ func main() {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
+		result := "invalid"
+		defer func() { bizMetrics.Checkout.WithLabelValues(result).Inc() }()
+
 		ctx, span := tracer.Start(r.Context(), "checkout.process")
 		defer span.End()
 
@@ -532,11 +535,13 @@ func main() {
 		// Списываем остатки по каждому товару корзины. Если товара не хватает —
 		// заказ НЕ создаётся (в отличие от payment-флоу, где заказ сохраняется
 		// всегда): отвечаем 409 с отдельной метрикой.
+		result = "checkout_error"
 		reserveCtx, reserveSpan := tracer.Start(ctx, "inventory.reserve")
 		reserved, err := reserveInventory(reserveCtx, db, pricedItems, requestID)
 		reserveSpan.End()
 		if err != nil {
 			if errors.Is(err, store.ErrInsufficientStock) {
+				result = "out_of_stock"
 				bizMetrics.OrdersBlockedByStock.Inc()
 				reserveSpan.SetStatus(codes.Error, "insufficient stock")
 				log.Warn("order_blocked_low_stock",
@@ -581,6 +586,7 @@ func main() {
 			var decline *payment.BusinessDecline
 			if errors.As(payErr, &decline) {
 				// Штатный отказ карты — не деградация сервиса.
+				result = "card_declined"
 				failureReason = decline.Reason
 				log.Warn("checkout failed: card declined",
 					"request_id", requestID,
@@ -592,6 +598,7 @@ func main() {
 				// Техническая проблема с payment-сервисом (таймаут,
 				// 5xx, разомкнутая цепь) — то, что ищут студенты в
 				// лабе по трейсам/логам/метрикам.
+				result = "payment_error"
 				failureReason = "payment_service_unavailable"
 				log.Error("checkout failed: payment service degraded",
 					"request_id", requestID,
@@ -628,6 +635,9 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		if status == "failed" {
 			w.WriteHeader(http.StatusPaymentRequired) // 402 — заказ создан, но оплата не прошла
+		}
+		if status == "paid" {
+			result = "paid"
 		}
 		json.NewEncoder(w).Encode(checkoutResponse{Order: order})
 	})

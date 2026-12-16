@@ -174,3 +174,39 @@ groups:
         annotations:
           title: "Конвейер алертинга жив"
           description: "Постоянно горящий алерт: пропажа его уведомлений означает поломку vmalert/Alertmanager."
+
+  - name: checkout
+    interval: 5s
+    eval_delay: 0s
+    rules:
+      - alert: CheckoutPaymentsFailing
+        expr: |
+          sum(rate(backend_checkout_total{result="payment_error"}[1m]))
+          / clamp_min(sum(rate(backend_checkout_total{result!="invalid"}[1m])), 0.001) > 0.20
+          and sum(increase(backend_checkout_total{result!="invalid"}[1m])) >= 5
+        for: 15s
+        labels: {service: backend, severity: critical}
+        annotations:
+          title: "Технические сбои оплаты"
+          description: "Больше 20% оформлений за минуту завершились технической ошибкой оплаты."
+
+      - alert: CheckoutZeroPurchases
+        expr: |
+          sum(increase(backend_checkout_total{result="paid"}[2m])) == 0
+          and sum(increase(backend_checkout_total{result!="invalid"}[2m])) > 0
+        for: 0s
+        labels: {service: backend, severity: critical}
+        annotations:
+          title: "Нет оплаченных заказов"
+          description: "За две минуты были попытки оформления, но не было успешных покупок."
+
+      - alert: CheckoutCardDeclinesHigh
+        expr: |
+          sum(rate(backend_checkout_total{result="card_declined"}[1m]))
+          / clamp_min(sum(rate(backend_checkout_total{result!="invalid"}[1m])), 0.001) > 0.70
+          and sum(increase(backend_checkout_total{result!="invalid"}[1m])) >= 5
+        for: 45s
+        labels: {service: backend, severity: warning}
+        annotations:
+          title: "Массовые отказы карт"
+          description: "Банк отклонил карту более чем в 70% оформлений за минуту."
