@@ -14,6 +14,8 @@ import (
 
 // BusinessMetrics хранит бизнес-счётчики пользователей/склада/отзывов.
 type BusinessMetrics struct {
+	Checkout *prometheus.CounterVec
+
 	// Пользователи и сессии.
 	UserLogins     prometheus.Counter
 	UserLogouts    prometheus.Counter
@@ -64,7 +66,12 @@ func registerBM(c prometheus.Collector) {
 
 // NewBusinessMetrics создаёт и регистрирует бизнес-метрики.
 func NewBusinessMetrics() *BusinessMetrics {
+	checkout := newCounterVec("checkout_total", "Checkout requests by final result.", "result")
+	for _, result := range []string{"paid", "card_declined", "payment_error", "out_of_stock", "invalid", "checkout_error"} {
+		checkout.WithLabelValues(result)
+	}
 	return &BusinessMetrics{
+		Checkout:             checkout,
 		UserLogins:           newCounter("user_logins_total", "Сколько раз пользователи вошли (вход по имени)."),
 		UserLogouts:          newCounter("user_logouts_total", "Сколько раз пользователи вышли."),
 		ActiveSessions:       newGauge("active_sessions", "Число активных in-memory сессий."),
