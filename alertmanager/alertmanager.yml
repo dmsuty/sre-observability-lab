@@ -24,7 +24,21 @@ route:
       group_interval: 1m
       repeat_interval: 1m
 
+    - matchers: ['severity="critical"']
+      receiver: oncall-webhook
+      group_wait: 0s
+    - matchers: ['severity="warning"']
+      receiver: ticket-webhook
+
 receivers:
+  - name: oncall-webhook
+    webhook_configs:
+      - url: "http://alertreceiver:9119/alert"
+        send_resolved: true
+  - name: ticket-webhook
+    webhook_configs:
+      - url: "http://alertreceiver:9119/alert"
+        send_resolved: true
   - name: "all-notifications"
     webhook_configs:
       - url: "http://alertreceiver:9119/alert"
