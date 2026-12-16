@@ -232,12 +232,14 @@ func main() {
 
 			// ── Шаг 2: payments.persist (запись результата в Postgres) ───
 			persistCtx, persistSpan := tracer.Start(bankCtx, "payments.persist")
+			persistStart := time.Now()
 			if cs.Stage == "db" && cs.LatencyMs > 0 {
 				persistSpan.SetAttributes(attribute.Int("chaos.latency_ms", cs.LatencyMs))
 				time.Sleep(time.Duration(cs.LatencyMs) * time.Millisecond)
 			}
 			if cs.Stage == "db" && cs.FailRate > 0 && rand.Float64() < cs.FailRate {
 				persistSpan.SetStatus(codes.Error, "chaos: db_unavailable")
+				metrics.PersistDuration.Observe(time.Since(persistStart).Seconds())
 				persistSpan.End()
 				log.Error("payment_persist_failed",
 					"request_id", requestID,
@@ -255,6 +257,7 @@ func main() {
 			_, err := pool.Exec(persistCtx,
 				`INSERT INTO payments (id, order_ref, amount_cents, status, reason) VALUES ($1, $2, $3, $4, $5)`,
 				paymentID, req.OrderRef, req.AmountCents, "approved", "ok")
+			metrics.PersistDuration.Observe(time.Since(persistStart).Seconds())
 			persistSpan.End()
 			if err != nil {
 				log.Error("payment_persist_failed",
